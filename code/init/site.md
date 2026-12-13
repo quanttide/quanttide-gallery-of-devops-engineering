@@ -40,7 +40,7 @@ site 是应用的门面站：对外介绍产品、招生或服务，构建成一
 - 依赖基线：`react` 19、`react-dom` 19、`react-router-dom` 7；内容驱动的站再加 `js-yaml`、`react-markdown`、`remark-gfm`
 - 路由集中在 `src/routes.ts`，页面一文件一页放 `src/pages/`
 - 正文与代码分离：文章型内容放 `data/<主题>/*.md`，用 `src/utils/frontmatter.ts` 解析头部字段，页面只负责渲染；改文案不改 TSX
-- 构建期配置只走 `VITE_` 前缀环境变量（如 `VITE_QTCLOUD_AUTH_BASE_URL`），由 workflow 注入，不写死地址
+- 构建期配置走环境变量注入（如 `QTCLOUD_AUTH_BASE_URL`），**变量名不带 `VITE_` 前缀**（仓库约定），由 workflow 注入、`vite.config.ts` 的 `injectEnv` 映射进产物，不写死地址
 - 测试用 vitest，测试文件与页面同目录（`Page.test.tsx`）
 - 发布：推 `site/*` 标签 → `npm ci` → `npm run build` → 上传桶 `<应用>-site` → 刷新 CDN
 
@@ -148,6 +148,6 @@ npm run lint && npm test && npm run build
 | 域名写成 `site.<领域>.cloud…` | 把目录与标签的 scope 名当成了域名段 | 主站用裸域 `<领域>.cloud.quanttide.com`，见「域名」节 |
 | 部署后白屏 | 入口文件被长缓存覆盖，或资源路径用了相对路径 | 入口页 `no-cache` 后传，`vite.config` 里 `base` 用站点根路径 |
 | 本地能跑、CI 构建失败 | 类型错误只在 `tsc -b` 暴露，`vite build` 单独跑不查类型 | `build` 脚本固定 `tsc -b && vite build` |
-| 接口地址写死在代码里 | 没用 `VITE_` 变量 | 全部走构建期变量，workflow 里注入 |
+| 接口地址写死在代码里 | 没走构建期变量 | 全部走构建期变量，workflow 里注入（名字不带 `VITE_` 前缀） |
 | 别的机器打不开 dev server | `--host` 缺省只监听本机回环 | `dev`/`preview` 带 `--host 0.0.0.0` |
 | 改文案要动代码 | 正文写进了 TSX | 正文移到 `data/`，页面只渲染 |

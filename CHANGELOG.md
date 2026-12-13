@@ -4,6 +4,7 @@
 
 ### Changed
 
+- code/init/lite.md、code/init/site.md：构建期变量改名——变量名不带 `VITE_` 前缀（`QTCLOUD_AUTH_BASE_URL` 一类），由 `vite.config.ts` 的 `injectEnv` 经 `define` 映射进 `import.meta.env`，并加构建期缺项检查；工作流示例与「常见错误」表同步改
 - code/init/provider.md：路由禁带 `/api/v1` 一类前缀——不带版本段与应用段，路径直接以资源开头（`/accounts`、`/records`），工作流示例同步改；qtdata 老路由已同步去掉前缀（`57982b2`）
 - code/init/provider.md：新增「特殊文件」节——README 两份分工四段、CONTRIBUTING（仓根，必写三条数据纪律：OSS 必用、禁 `tmp/`、禁 profile 等仓作事实源）、AGENTS 四段，附 33 仓现状计数与正反例；常见错误「落 `/tmp` 当临时盘」改为生产走对象存储，补「事实源写在别的仓」一行
 - code/init/provider.md：对象存储由「上线前补」改为初始化必做——`file` 与对象存储两个驱动同轮写完、桶 `<应用>-provider` 私有随建仓创建、凭证走 `QTCLOUD_OSS_*` 且缺了让进程启动失败、读失败报错不伪装成 0 条；新增 3.1 建桶与注入凭证、发布节补不可变镜像 tag，常见错误补三行（容器 `/tmp` 丢数据、同 tag 不重拉、凭证错静默降级）

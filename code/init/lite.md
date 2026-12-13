@@ -20,7 +20,7 @@ lite 是面向客户与学员的轻端入口：手机上一屏一屏地做，而
 - 小程序形态（Taro）脚本换成 `build:weapp` / `dev:weapp` / `build:h5` / `dev:h5`，并带 `project.config.json` 与 `babel.config.js`；同一应用两种形态不要混在一个 lite 里
 - 外壳三件套：顶部 `AppBar`、底部 `TabBar`、页签即路由，页签数不超过四
 - 目录结构：`components/`（外壳与门）、`pages/`（一页一文件）、`models/`（一实体一文件，同名 `.test.ts`）、`utils/`
-- 内容与账号都从服务端取：内容走 provider 的内容接口，账号走身份云；地址由构建期 `VITE_` 变量注入（如 `VITE_QTCLOUD_AUTH_BASE_URL`、`VITE_<应用>_API_BASE_URL`）
+- 内容与账号都从服务端取：内容走 provider 的内容接口，账号走身份云；地址由构建期变量注入，**变量名不带 `VITE_` 前缀**（如 `QTCLOUD_AUTH_BASE_URL`、`QTCLOUD_<应用>_API_BASE_URL`），由 `vite.config.ts` 里的 `injectEnv` 经 `define` 映射进 `import.meta.env`
 - 需要登录的页面用一层门（`ContentGate` 一类组件）包住，未登录不出半屏内容
 - 发布：推 `lite/*` 标签 → `npm ci` → `npm run build` → 上传桶 `<应用>-lite` → 刷新 CDN（`lite.<域名>`）
 
@@ -74,8 +74,11 @@ npm i react-quanttide-auth quanttide-auth
   working-directory: src/lite
   run: npm run build
   env:
-    VITE_QTCLOUD_AUTH_BASE_URL: ${{ vars.QTCLOUD_AUTH_BASE_URL }}
+    QTCLOUD_AUTH_BASE_URL: ${{ vars.QTCLOUD_AUTH_BASE_URL }}
 ```
+
+变量名不带 `VITE_` 前缀（仓库约定）。`vite.config.ts` 里配 `injectEnv` 把它映射进 `import.meta.env`，
+再配一道构建期检查：缺项直接失败，别让空地址或 localhost 兜底跟着产物上生产。
 
 ### 5. 接发布流水线
 
