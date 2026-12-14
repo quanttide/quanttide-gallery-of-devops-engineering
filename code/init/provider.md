@@ -38,7 +38,6 @@ module 名统一为 `github.com/quanttide/<应用>-provider`：20 个仓按此�
 - `Dockerfile` 多阶段：`golang:1.26-alpine` 构建（`GOPROXY=https://goproxy.cn,direct`、`CGO_ENABLED=0`、`-trimpath -ldflags="-s -w"`），`alpine:3.20` 运行，非 root 用户，`EXPOSE` 与默认监听端口一致（主流 8080）
 - 依赖非标准库时，构建阶段必须 `GOPRIVATE=github.com/quanttide/*` 并在构建镜像里装 `git`；纯标准库的 provider（13/33）连 `go.sum` 都不需要
 - 版本号放 `internal/version/version.go` 的 `var Version`，发版时改（5/33 有）；CHANGELOG 一节对一个 `provider/v*` 标签
-- 要下发内容的仓（33 个里只有 5 个有 `/content` 路由）两条路选一条：`go:embed` 进二进制（改内容 = 发一版，4 个），或运行时读对象存储（改内容 = 传对象，一分钟内生效）；载荷带 `version` 字段让客户端判断能否渲染
 
 ## 目录落位
 
