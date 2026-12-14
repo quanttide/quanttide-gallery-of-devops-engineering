@@ -32,7 +32,7 @@ module 名统一为 `github.com/quanttide/<应用>-provider`：20 个仓按此�
 - 对象存储凭证缺了让进程启动失败，不给空默认，也不静默降级到 `file`——线上降级成本地临时盘是最坏的失败方式
 - 读接口一律返回 `error`：对象存储会失联，「读不到」不能伪装成「0 条」
 - 路由用 `net/http` ServeMux 的「方法 + 路径」模式（Go 1.22+）；**禁止 `/api/v1` 一类前缀**，不带版本段也不带应用段，路径直接以资源开头（`/accounts`、`/records`），保持 API 最简；领域资源 CRUD 五个动作共用一套泛型处理函数。qtdata 老路由已同步去掉前缀（2026-12-10）
-- 健康检查端点固定 `GET /healthz`，免鉴权，只回状态不回内部细节（34 个 provider 里 30 个有，4 个还没留：qtcloud-auth、qtcloud-crowd、qtcloud-data、qtcloud-delib）。历史上 `/health` 与 `/healthz` 两种写法并存，2026-12-14 全树统一为 `/healthz`：路由、探活配置（FC `http_get_url`、k8s probe）、冒烟脚本、测试、文档示例一起改，不留别名
+- 健康检查端点固定 `GET /healthz`，免鉴权，只回状态不回内部细节（34 个 provider 已全部具备）。历史上 `/health` 与 `/healthz` 两种写法并存，2026-12-14 全树统一为 `/healthz`：路由、探活配置（FC `http_get_url`、k8s probe）、冒烟脚本、测试、文档示例一起改，不留别名
 - 日志用 `slog`，格式可选 text / json，容器里用 json（8/33 已换，其余还是 `log`）
 - `main` 的装配顺序固定：`config.Load` → 日志 → `store.New` → `buildRouter` → `http.Server` → 信号监听优雅关闭（8/33 有，10 秒超时）
 - `Dockerfile` 多阶段：`golang:1.26-alpine` 构建（`GOPROXY=https://goproxy.cn,direct`、`CGO_ENABLED=0`、`-trimpath -ldflags="-s -w"`），`alpine:3.20` 运行，非 root 用户，`EXPOSE` 与默认监听端口一致（主流 8080）
@@ -229,7 +229,7 @@ go build ./... && go vet ./... && go test ./...
 |----|------|------|
 | module 名 | `github.com/quanttide/<应用>-provider`（20，新仓统一用这个） | 历史遗留：`<应用>/provider` 或 `<应用>/src/provider`（11）、裸 `<应用>`（2）、独立组织（qtfounder） |
 | 目录布局 | 平铺 `internal/api`（7）或 `internal/handler`（11） | 业务域分片 `internal/<域>/`（6）、纯骨架只有 `cmd/server` + `config`（9） |
-| 健康检查 | 固定 `GET /healthz`（30） | 4 个还没留 |
+| 健康检查 | 固定 `GET /healthz`（34/34） | — |
 | 处理函数包名 | `internal/api` / `internal/handler`（合计 18） | 域分片与骨架仓没有这一层（15） |
 | 内容源 | 多数仓没有（28/33 无 `/content` 路由） | 有的仓：`go:embed` 进二进制（4，改内容 = 发版）、运行时读对象存储；存储用 OSS SDK 的是 14 个 |
 | 配置装配 | 只有环境变量（30） | `CONFIG_PATH` 三段式（3） |
