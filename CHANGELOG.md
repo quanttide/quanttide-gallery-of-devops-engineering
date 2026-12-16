@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- code/init/site.md 补「续期回绑」规则；deploy/oss-cdn.md 补第 5 节：证书续期回绑的做法与审计脚本（扫 acme 证书 SAN 与回绑脚本，对 CDN 全部域名逐个核对）
 ### Changed
 
 - code/init/provider.md：删掉「内容源两条路选一条（`go:embed` 或读对象存储）」这条规则——它对「扫 git 仓库」一类 provider 不适用，两条都不成立；现状表与常见错误里的事实记录保留

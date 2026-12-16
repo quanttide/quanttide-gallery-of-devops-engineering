@@ -27,6 +27,7 @@ site 是应用的门面站：对外介绍产品、招生或服务，构建成一
 - 主站直接用 `<领域>.cloud.quanttide.com`；**不要**写成 `site.<领域>.cloud…`——`site` 是目录与标签的 scope 名，不是域名段
 - 前缀只给非主站的 scope（lite、studio 等），同应用的各站共享一个领域段
 - 证书：`<领域>.cloud` 是一层子域，`*.cloud.quanttide.com` 泛域名直接覆盖，免签；`lite.<领域>.cloud` 是四层子域，泛域名盖不住，须 acme.sh 单域名签发并装续期重绑钩子
+- 续期回绑：**一张证书一个脚本，脚本里的域名清单 = CDN 上实际吃这张证书的全部域名**。少列一个，续期成功也不会绑上去，到期那天那个域名就断；泛域名证书盖不住裸域，裸域要用含裸域的证书单独一张
 - DNS：`quanttide.com` 下 CNAME，RR 写全相对名（`devops.cloud`、`lite.devops.cloud`），写短了等于给另一个域名加记录，用 `dig @<权威NS>` 直查确认
 - CDN：https_force 开；桶私有 + 私有回源与 SPA 回退由 `quanttide-platform//static-site` 模块配齐
 - 改域名要两处同改：terraform `main.tf` 的 `domain` 与 `deploy-site.yml` 的 `env.CDN_DOMAIN`，先 `terraform apply -target=module.site` 迁移再推标签
